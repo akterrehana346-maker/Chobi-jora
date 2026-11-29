@@ -1,0 +1,28 @@
+name: Deploy game
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZIP খুলে সাইট বানানো
+        run: |
+          mkdir -p tmp site
+          unzip -q ./*.zip -d tmp
+          dir=$(dirname "$(find tmp -name index.html -not -path '*/node_modules/*' | head -n1)")
+          cp -r "$dir"/. site/
+          if [ -d images ]; then mkdir -p site/images && cp -r images/. site/images/; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: d
+        uses: actions/deploy-pages@v4
